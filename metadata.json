@@ -1,0 +1,6 @@
+{
+  "name": "JARVIS Local",
+  "description": "Free, open-source bilingual 3D personal assistant with offline intelligence, voice control, custom macros, scientific utilities, and zero-API-key live internet research.",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
