@@ -1,11 +1,11 @@
 @import "tailwindcss";
 
 @theme {
-  --color-background: #08090C;
-  --color-surface: #111318;
-  --color-surface-elevated: #171A21;
-  --color-foreground: #F4F5F7;
-  --color-muted: #8E94A3;
+  --color-background: #040508;
+  --color-surface: #0B0D13;
+  --color-surface-elevated: #12151F;
+  --color-foreground: #F5F6FA;
+  --color-muted: #848B9C;
   --color-primary: #4F7CFF;
   --color-accent: #8B5CF6;
 
@@ -22,8 +22,8 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    background-color: #08090C;
-    color: #F4F5F7;
+    background-color: #040508;
+    color: #F5F6FA;
     overflow: hidden;
   }
 
@@ -40,10 +40,32 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* Custom refined thin dark scrollbars inside drawers */
+  /* Hairline luminous dividers */
+  .misa-hairline {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(255, 255, 255, 0.14) 50%,
+      transparent 100%
+    );
+  }
+
+  .misa-hairline-rare {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(79, 124, 255, 0.55) 38%,
+      rgba(139, 92, 246, 0.55) 62%,
+      transparent 100%
+    );
+  }
+
+  /* Subtle dark scrollbars */
   ::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
+    width: 4px;
+    height: 4px;
   }
 
   ::-webkit-scrollbar-track {
@@ -52,11 +74,20 @@
 
   ::-webkit-scrollbar-thumb {
     background: rgba(255, 255, 255, 0.12);
-    border-radius: 3px;
+    border-radius: 999px;
   }
 
   ::-webkit-scrollbar-thumb:hover {
-    background: rgba(255, 255, 255, 0.22);
+    background: rgba(255, 255, 255, 0.24);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
   }
 }
 

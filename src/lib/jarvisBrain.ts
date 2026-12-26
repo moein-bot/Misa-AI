@@ -7,6 +7,7 @@ import type {
   NewsItem,
   NoteItem,
   TaskItem,
+  VoiceGender,
   WeatherPayload,
   WebSearchPayload,
 } from '../types/jarvis';
@@ -24,6 +25,7 @@ export interface BrainActions {
   addMacro: (macro: Omit<CustomMacro, 'id'>) => void;
   openDrawer: (drawer: ActiveDrawer) => void;
   setCoreState: (state: 'thinking' | 'searching') => void;
+  setVoiceGender: (gender: VoiceGender) => void;
 }
 
 export interface BrainContext {
@@ -69,7 +71,7 @@ async function runLiveWebSearch(
       const top = data.results[0];
       const text =
         lang === 'fa'
-          ? `نتایج زنده اینترنت برای «${query}» پیدا شد. نتیجه نخست: ${top.title}${top.snippet ? ` — ${top.snippet}` : ''}`
+          ? `نتایج زنده اینترنت برای ${query} پیدا شد. نتیجه اول: ${top.title}${top.snippet ? `، ${top.snippet}` : ''}`
           : `Found live web results for "${query}". Top result: ${top.title}${top.snippet ? ` — ${top.snippet}` : ''}`;
       return makeMessage({
         intent: 'search',
@@ -82,7 +84,7 @@ async function runLiveWebSearch(
       intent: 'search',
       text:
         lang === 'fa'
-          ? `نتیجه مشخصی برای «${query}» پیدا نشد. عبارت دیگری را امتحان کنید.`
+          ? `نتیجه مشخصی برای ${query} پیدا نشد. می‌توانید عبارت دیگری را امتحان کنید.`
           : `No direct results were found for "${query}". Try rephrasing your query.`,
       searchData: data,
     });
@@ -91,8 +93,8 @@ async function runLiveWebSearch(
       intent: 'search',
       text:
         lang === 'fa'
-          ? 'در حال حاضر دسترسی به سرویس جستجوی آنلاین برقرار نشد. ابزارهای آفلاین (تایمر، کارها، ماشین‌حساب و ماکروها) کاملاً در دسترس هستند.'
-          : 'Unable to reach live public search right now. Offline tools (timers, tasks, calculator, macros) remain fully available.',
+          ? 'در حال حاضر دسترسی به جستجوی آنلاین برقرار نشد. تمام ابزارهای محلی میسا همچنان فعال هستند.'
+          : 'Unable to reach live public search right now. All offline MISA tools remain available.',
     });
   }
 }
@@ -107,7 +109,7 @@ async function runLiveWeather(city: string, lang: Language): Promise<ChatMessage
         intent: 'weather',
         text:
           lang === 'fa'
-            ? `شهری با نام «${city}» پیدا نشد. لطفاً نام شهر را دقیق‌تر بنویسید.`
+            ? `شهری با نام ${city} پیدا نشد. لطفاً نام شهر را دقیق‌تر بگویید.`
             : `Could not locate a city named "${city}". Please check the spelling.`,
       });
     }
@@ -116,7 +118,7 @@ async function runLiveWeather(city: string, lang: Language): Promise<ChatMessage
     const cond = lang === 'fa' ? data.condition.fa : data.condition.en;
     const text =
       lang === 'fa'
-        ? `هوای ${data.city} هم‌اکنون ${data.temperatureC} درجه سانتی‌گراد و ${cond} است. رطوبت ${data.humidity} درصد و سرعت باد ${data.windKmh} کیلومتر بر ساعت.`
+        ? `هوای ${data.city} هم‌اکنون ${data.temperatureC} درجه سانتی‌گراد و ${cond} است. رطوبت هوا ${data.humidity} درصد و سرعت باد ${data.windKmh} کیلومتر بر ساعت گزارش شده است.`
         : `It is currently ${data.temperatureC}°C and ${cond.toLowerCase()} in ${data.city}. Humidity is ${data.humidity}% with winds at ${data.windKmh} km/h.`;
 
     return makeMessage({
@@ -129,7 +131,7 @@ async function runLiveWeather(city: string, lang: Language): Promise<ChatMessage
       intent: 'weather',
       text:
         lang === 'fa'
-          ? 'دریافت اطلاعات آب‌وهوای زنده با خطا مواجه شد.'
+          ? 'دریافت اطلاعات آب‌وهوای زنده با خطا روبه‌رو شد.'
           : 'Unable to fetch live weather right now.',
     });
   }
@@ -153,7 +155,7 @@ async function runLiveNews(lang: Language): Promise<ChatMessage> {
 
     const text =
       lang === 'fa'
-        ? `تازه‌ترین سرفصل‌های خبری دریافت شدند. مهم‌ترین خبر: ${items[0].title}`
+        ? `تازه‌ترین خبرها دریافت شدند. مهم‌ترین سرفصل امروز: ${items[0].title}`
         : `Fetched the latest public headlines. Top story: ${items[0].title}`;
 
     return makeMessage({
@@ -179,7 +181,6 @@ async function tryLocalOllama(
   if (!settings.ollamaEnabled) return null;
   try {
     const endpoint = settings.ollamaEndpoint.replace(/\/+$/, '');
-    // Strictly restrict browser direct bridge to localhost/127.0.0.1
     const parsed = new URL(endpoint);
     if (parsed.hostname !== 'localhost' && parsed.hostname !== '127.0.0.1') {
       return null;
@@ -213,6 +214,36 @@ export async function processJarvisCommand(
   const normalized = normalizeNumerals(input).toLowerCase();
   const lang = ctx.language;
 
+  // 0. Voice Persona Switching via Natural Command
+  if (
+    /(?:صدای آقا|صدای مرد|ویس آقا|ویس مرد|صدات رو مرد|صداتو مرد|فرید|male voice|switch to male|man voice)/i.test(
+      normalized,
+    )
+  ) {
+    ctx.actions.setVoiceGender('male');
+    return makeMessage({
+      intent: 'system',
+      text:
+        lang === 'fa'
+          ? 'صدای میسا به صدای آقا، فرید تغییر یافت. در خدمتم.'
+          : 'Switched MISA to the male voice, Guy. Standing by.',
+    });
+  }
+  if (
+    /(?:صدای خانم|صدای زن|ویس خانم|ویس زن|صدات رو زن|صداتو خانم|دلارا|female voice|switch to female|woman voice)/i.test(
+      normalized,
+    )
+  ) {
+    ctx.actions.setVoiceGender('female');
+    return makeMessage({
+      intent: 'system',
+      text:
+        lang === 'fa'
+          ? 'صدای میسا به صدای خانم، دلارا تغییر یافت. آماده شنیدن دستورات شما هستم.'
+          : 'Switched MISA to the female voice, Ava. Ready when you are.',
+    });
+  }
+
   // 1. Custom User Macros (highest priority)
   for (const macro of ctx.macros) {
     if (!macro.enabled) continue;
@@ -229,7 +260,7 @@ export async function processJarvisCommand(
           text:
             macro.replyText ||
             (lang === 'fa'
-              ? `ماکروی «${macro.name}» اجرا شد و تایمر ${mins} دقیقه‌ای فعال گردید.`
+              ? `ماکروی ${macro.name} اجرا شد و تایمر ${mins} دقیقه‌ای فعال گردید.`
               : `Executed macro "${macro.name}" and started a ${mins}-minute timer.`),
         });
       }
@@ -241,7 +272,7 @@ export async function processJarvisCommand(
           text:
             macro.replyText ||
             (lang === 'fa'
-              ? `ماکروی «${macro.name}» اجرا شد و کار «${title}» اضافه گردید.`
+              ? `ماکروی ${macro.name} اجرا شد و کار ${title} اضافه گردید.`
               : `Executed macro "${macro.name}" and added task "${title}".`),
         });
       }
@@ -257,7 +288,7 @@ export async function processJarvisCommand(
           text:
             macro.replyText ||
             (lang === 'fa'
-              ? `ماکروی «${macro.name}» اجرا شد.`
+              ? `ماکروی ${macro.name} اجرا شد.`
               : `Executed macro "${macro.name}".`),
         });
       }
@@ -296,7 +327,7 @@ export async function processJarvisCommand(
         intent: 'macro',
         text:
           lang === 'fa'
-            ? `یاد گرفتم. از این پس هر زمان بگویید «${trigger}»، پاسخ می‌دهم: «${reply}».`
+            ? `یاد گرفتم. از این پس هر زمان بگویید ${trigger}، پاسخ می‌دهم: ${reply}.`
             : `Learned. Whenever you say "${trigger}", I will respond: "${reply}".`,
       });
     }
@@ -322,8 +353,8 @@ export async function processJarvisCommand(
       intent: 'timer',
       text:
         lang === 'fa'
-          ? `تایمر ${num} ${unit} تنظیم و آغاز شد. پس از پایان با هشدار صوتی خبرتان می‌کنم.`
-          : `Started a ${num} ${unit} timer. I will alert you with a chime when time is up.`,
+          ? `تایمر ${num} ${unit} تنظیم و آغاز شد. وقتی زمانش تمام شود، به شما اطلاع می‌دهم.`
+          : `Started a ${num} ${unit} timer. I will alert you when time is up.`,
     });
   }
 
@@ -342,7 +373,7 @@ export async function processJarvisCommand(
         intent: 'task',
         text:
           lang === 'fa'
-            ? `کار «${title}» به فهرست محلی شما اضافه شد.`
+            ? `کار ${title} به فهرست کارهای شما اضافه شد.`
             : `Added "${title}" to your local task list.`,
       });
     }
@@ -392,8 +423,8 @@ export async function processJarvisCommand(
         intent: 'note',
         text:
           lang === 'fa'
-            ? `یادداشت شما به‌صورت محلی ذخیره شد.`
-            : `Saved your note locally.`,
+            ? 'یادداشت شما با موفقیت ذخیره شد.'
+            : 'Saved your note locally.',
       });
     }
   }
@@ -409,8 +440,8 @@ export async function processJarvisCommand(
       intent: 'time',
       text:
         lang === 'fa'
-          ? `ساعت هم‌اکنون ${time} است. امروز ${persianDate} (برابر با ${date}).`
-          : `The current time is ${time}. Today is ${date} (${persianDate}).`,
+          ? `ساعت هم‌اکنون ${time} است و امروز ${persianDate} است.`
+          : `The current time is ${time}. Today is ${date}.`,
     });
   }
 
@@ -487,9 +518,9 @@ export async function processJarvisCommand(
     }
   }
 
-  // 11. Greetings & Identity
+  // 11. Greetings & Identity (MISA)
   if (
-    /^(?:سلام|درود|خوبی|چطوری|جارویس|سلام جارویس|hi|hello|hey|hey jarvis|hello jarvis|good morning|good evening)[!?.؟\s]*$/i.test(
+    /^(?:سلام|درود|خوبی|چطوری|میسا|سلام میسا|جارویس|hi|hello|hey|hey misa|hello misa|good morning|good evening)[!?.؟\s]*$/i.test(
       normalized,
     )
   ) {
@@ -497,13 +528,13 @@ export async function processJarvisCommand(
       intent: 'greeting',
       text:
         lang === 'fa'
-          ? 'سلام! هسته محلی جارویس آماده است. می‌توانم در اینترنت جستجو کنم، آب‌وهوا و اخبار را بیاورم، تایمر و کار تنظیم کنم، محاسبات علمی انجام دهم یا دستورات سفارشی شما را اجرا کنم.'
-          : 'Hello. JARVIS Local is standing by. I can search the live web, fetch weather and news, manage timers and tasks, run scientific calculations, or execute your custom macros.',
+          ? 'سلام! من میسا هستم و آماده پاسخگویی به شما. می‌توانم در اینترنت جستجو کنم، آب‌وهوا و اخبار روز را بخوانم، تایمر و کار تنظیم کنم یا دستورات اختصاصی شما را اجرا کنم.'
+          : 'Hello. I am MISA, standing by. I can search the live web, check weather and headlines, manage timers and tasks, run scientific math, or trigger your custom macros.',
     });
   }
 
   if (
-    /(?:تو کی هستی|چیکار میتونی|چه کارهایی|کمک|راهنما|who are you|what can you do|help)/i.test(
+    /(?:تو کی هستی|اسمت چیه|چیکار میتونی|چه کارهایی|کمک|راهنما|who are you|what is your name|what can you do|help)/i.test(
       normalized,
     )
   ) {
@@ -511,8 +542,8 @@ export async function processJarvisCommand(
       intent: 'system',
       text:
         lang === 'fa'
-          ? 'من جارویس لوکال هستم؛ دستیار رایگان، متن‌باز و بدون وابستگی به API پولی. امتحان کنید: «هوای شیراز»، «جستجو کن درباره نسبیت»، «تایمر ۱۰ دقیقه»، «یادداشت کن …»، «تبدیل ۵۰ کیلومتر به مایل» یا «یاد بگیر هر وقت گفتم سلامتی جواب بده آب بخور».'
-          : 'I am JARVIS Local, a free, open-source assistant with zero paid AI APIs. Try: "weather in Paris", "search neural networks", "set a 10 minute timer", "add task review code", "convert 50 km to miles", or "learn when I say focus reply Deep work mode active".',
+          ? 'من میسا هستم؛ دستیار صوتی محلی، رایگان و متن‌باز شما. می‌توانید بگویید هوای شیراز، جستجو کن درباره فضا، تایمر پنج دقیقه بذار، صدای آقا یا صدای خانم، یا هر پرسشی را مستقیماً از من بپرسید.'
+          : 'I am MISA, your free open-source local assistant. Try saying "weather in Paris", "search quantum mechanics", "set a 5 minute timer", "switch to male voice", or ask any question directly.',
     });
   }
 
@@ -531,7 +562,7 @@ export async function processJarvisCommand(
     return runLiveWebSearch(query || input, lang);
   }
 
-  // 13. Optional Local Ollama Bridge (only if user explicitly enabled it)
+  // 13. Optional Local Ollama Bridge
   if (ctx.settings.ollamaEnabled) {
     ctx.actions.setCoreState('thinking');
     const ollamaAnswer = await tryLocalOllama(input, ctx.settings);
@@ -543,7 +574,7 @@ export async function processJarvisCommand(
     }
   }
 
-  // 14. Intelligent Default: Free Live Web & Wikipedia Research!
+  // 14. Intelligent Default: Free Live Web & Wikipedia Research
   ctx.actions.setCoreState('searching');
   const cleanedQuery = input
     .replace(/^(?:بگو|میشه بگی|لطفا|لطفاً)\s+/i, '')

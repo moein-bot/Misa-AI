@@ -7,6 +7,14 @@ export interface Translations {
   navMacros: string;
   navTools: string;
   langSwitch: string;
+  voiceFemaleShort: string;
+  voiceMaleShort: string;
+  voiceFemaleFull: string;
+  voiceMaleFull: string;
+  voiceLabel: string;
+  voiceSampleFemale: string;
+  voiceSampleMale: string;
+  heroCaption: string;
   stateLabels: {
     idle: string;
     listening: string;
@@ -79,6 +87,8 @@ export interface Translations {
   convResult: string;
   settingsVoice: string;
   settingsVoiceDesc: string;
+  settingsVoicePersona: string;
+  settingsVoicePersonaDesc: string;
   settingsSound: string;
   settingsSoundDesc: string;
   settingsSpeechRate: string;
@@ -100,26 +110,34 @@ export interface Translations {
 
 export const COPY: Record<Language, Translations> = {
   fa: {
-    brand: 'JARVIS',
+    brand: 'MISA',
     navHistory: 'پژوهش',
     navTasks: 'کارها و تایمر',
     navMacros: 'ماکروها',
     navTools: 'ابزارها',
     langSwitch: 'EN',
+    voiceFemaleShort: 'خانم · دلارا',
+    voiceMaleShort: 'آقا · فرید',
+    voiceFemaleFull: 'صدای خانم (دلارا — فارسی طبیعی)',
+    voiceMaleFull: 'صدای آقا (فرید — فارسی طبیعی)',
+    voiceLabel: 'گوینده',
+    voiceSampleFemale: 'سلام، من میسا هستم با صدای دلارا. در خدمتم.',
+    voiceSampleMale: 'سلام، من میسا هستم با صدای فرید. آماده اجرای دستورات شما هستم.',
+    heroCaption: 'میسا در حالت آماده‌باش',
     stateLabels: {
-      idle: 'آماده دستور',
-      listening: 'در حال شنیدن',
+      idle: 'آماده شنیدن',
+      listening: 'در حال شنیدن صدای شما',
       thinking: 'در حال پردازش',
-      searching: 'در حال جستجوی وب',
-      speaking: 'در حال پاسخگویی',
+      searching: 'در حال جستجوی زنده وب',
+      speaking: 'میسا در حال صحبت است',
     },
-    inputPlaceholder: 'دستور یا پرسش خود را بنویسید… مثلاً: هوای تهران، جستجو کن درباره کوانتوم، تایمر ۵ دقیقه',
+    inputPlaceholder: 'با میسا صحبت کنید یا بنویسید… مثلاً: هوای تهران، جستجو کن درباره فضا، تایمر ۵ دقیقه',
     send: 'ارسال',
-    startVoice: 'شروع فرمان صوتی',
+    startVoice: 'فرمان صوتی',
     stopVoice: 'توقف ضبط',
     voiceUnsupported: 'مرورگر شما از تشخیص گفتار پشتیبانی نمی‌کند.',
-    hideDock: 'پنهان کردن پنل',
-    showDock: 'نمایش کنترل‌ها',
+    hideDock: 'نمای تمام‌صفحه',
+    showDock: 'باز کردن کنترل‌ها',
     clearResponse: 'بستن',
     openHistory: 'تاریخچه کامل',
     quickSuggestions: [
@@ -129,8 +147,8 @@ export const COPY: Record<Language, Translations> = {
       'اخبار امروز',
     ],
     historyTitle: 'پژوهش و تاریخچه گفتگو',
-    clearHistory: 'پاک کردن تاریخچه',
-    emptyHistory: 'هنوز گفتگویی ثبت نشده است. با میکروفون یا ورودی پایین نخستین دستور را ارسال کنید.',
+    clearHistory: 'پاکسازی',
+    emptyHistory: 'هنوز گفتگویی ثبت نشده است. با میکروفون یا ورودی پایین نخستین دستور را به میسا بدهید.',
     tasksTitle: 'کارها، یادداشت‌ها و تایمر',
     tabTasks: 'کارها',
     tabNotes: 'یادداشت‌ها',
@@ -141,8 +159,8 @@ export const COPY: Record<Language, Translations> = {
     normalPriority: 'عادی',
     noTasks: 'هیچ کاری ثبت نشده است.',
     addNotePlaceholder: 'یادداشت جدید بنویسید…',
-    addNote: 'ثبت یادداشت',
-    noNotes: 'هنوز یادداشتی ندارید.',
+    addNote: 'ذخیره یادداشت',
+    noNotes: 'هنوز یادداشتی ثبت نشده است.',
     timerLabelPlaceholder: 'عنوان تایمر (مثلاً تمرکز)',
     timerMinutes: 'دقیقه',
     startTimer: 'شروع تایمر',
@@ -152,21 +170,21 @@ export const COPY: Record<Language, Translations> = {
     delete: 'حذف',
     noTimers: 'تایمر فعالی وجود ندارد.',
     timerDone: 'زمان به پایان رسید',
-    macrosTitle: 'آموزش دستور و ماکروهای سفارشی',
-    macrosDesc: 'به جارویس دستورات اختصاصی خودتان را یاد بدهید تا با یک کلمه یا جمله اجرا شوند.',
+    macrosTitle: 'آموزش دستور و ماکروها',
+    macrosDesc: 'به میسا دستورات اختصاصی خودتان را یاد بدهید تا با یک کلمه یا جمله فوراً اجرا شوند.',
     macroName: 'نام ماکرو',
     macroTriggers: 'عبارات فعال‌ساز (با ویرگول جدا کنید)',
     macroAction: 'نوع عملکرد',
-    macroReply: 'متن پاسخ جارویس',
+    macroReply: 'پاسخ صوتی میسا',
     macroPayload: 'مقدار (عبارت جستجو، دقیقه تایمر یا عنوان کار)',
     addMacro: 'ذخیره ماکرو',
     testMacro: 'اجرا',
-    actionReply: 'پاسخ متنی و صوتی',
+    actionReply: 'پاسخ صوتی و متنی',
     actionSearch: 'جستجوی زنده در اینترنت',
     actionTimer: 'شروع تایمر (بر حسب دقیقه)',
     actionTask: 'افزودن به فهرست کارها',
     actionOpenDrawer: 'باز کردن ماژول (tasks / tools / history)',
-    toolsTitle: 'ابزارهای علمی و تنظیمات محلی',
+    toolsTitle: 'ابزارهای علمی و تنظیمات میسا',
     tabCalculator: 'ماشین‌حساب',
     tabConverter: 'تبدیل واحد',
     tabSettings: 'تنظیمات',
@@ -181,19 +199,21 @@ export const COPY: Record<Language, Translations> = {
     convFrom: 'از',
     convTo: 'به',
     convResult: 'نتیجه',
-    settingsVoice: 'پاسخ صوتی جارویس',
-    settingsVoiceDesc: 'خواندن پاسخ‌ها با موتور گفتار داخلی مرورگر بدون نیاز به اینترنت یا API.',
+    settingsVoice: 'پاسخ صوتی میسا',
+    settingsVoiceDesc: 'پخش پاسخ‌ها با موتور صدای عصبی رایگان (دلارا / فرید) و پشتیبان آفلاین.',
+    settingsVoicePersona: 'انتخاب صدای گوینده (خانم / آقا)',
+    settingsVoicePersonaDesc: 'می‌توانید هر زمان بین صدای طبیعی خانم و آقا جابه‌جا شوید.',
     settingsSound: 'افکت‌های صوتی محیط',
-    settingsSoundDesc: 'پخش زنگ‌های کوتاه هنگام شروع ضبط و پایان تایمرها.',
+    settingsSoundDesc: 'پخش زنگ‌های ملایم هنگام شروع ضبط و پایان تایمرها.',
     settingsSpeechRate: 'سرعت گفتار',
     settingsOllama: 'اتصال اختیاری به Ollama لوکال',
-    settingsOllamaDesc: 'به‌صورت پیش‌فرض خاموش است. تنها در صورتی فعال کنید که Ollama را روی سیستم خود اجرا کرده‌اید.',
+    settingsOllamaDesc: 'به‌طور پیش‌فرض خاموش است. تنها در صورتی فعال کنید که Ollama روی سیستم شما در حال اجراست.',
     settingsOllamaUrl: 'آدرس محلی Ollama',
     settingsOllamaModel: 'نام مدل محلی',
     settingsBackup: 'پشتیبان‌گیری محلی داده‌ها (JSON)',
     exportJson: 'خروجی JSON',
     importJson: 'بازیابی فایل',
-    importSuccess: 'داده‌ها با موفقیت بازیابی شدند.',
+    importSuccess: 'داده‌های میسا با موفقیت بازیابی شدند.',
     importError: 'فرمت فایل JSON معتبر نیست.',
     sources: 'منابع وب',
     weatherFeelsLike: 'دمای حس‌شده',
@@ -202,25 +222,33 @@ export const COPY: Record<Language, Translations> = {
     close: 'بستن',
   },
   en: {
-    brand: 'JARVIS',
+    brand: 'MISA',
     navHistory: 'Research',
     navTasks: 'Tasks & Timers',
     navMacros: 'Macros',
     navTools: 'Tools',
     langSwitch: 'فارسی',
+    voiceFemaleShort: 'Female · Ava',
+    voiceMaleShort: 'Male · Guy',
+    voiceFemaleFull: 'Female voice (Ava Neural)',
+    voiceMaleFull: 'Male voice (Guy Neural)',
+    voiceLabel: 'Voice',
+    voiceSampleFemale: 'Hello, I am MISA speaking with the female voice. Ready when you are.',
+    voiceSampleMale: 'Hello, I am MISA speaking with the male voice. Standing by for your command.',
+    heroCaption: 'MISA is standing by',
     stateLabels: {
       idle: 'Standing by',
-      listening: 'Listening',
+      listening: 'Listening to you',
       thinking: 'Processing',
-      searching: 'Searching web',
-      speaking: 'Responding',
+      searching: 'Searching live web',
+      speaking: 'MISA is speaking',
     },
-    inputPlaceholder: 'Type a command or question… e.g. weather in Tokyo, search black holes, set 5 min timer',
+    inputPlaceholder: 'Speak or type to MISA… e.g. weather in Tokyo, search black holes, set 5 min timer',
     send: 'Send',
-    startVoice: 'Start voice command',
+    startVoice: 'Voice command',
     stopVoice: 'Stop listening',
     voiceUnsupported: 'Voice recognition is not supported in this browser.',
-    hideDock: 'Hide controls',
+    hideDock: 'Cinema view',
     showDock: 'Show controls',
     clearResponse: 'Dismiss',
     openHistory: 'Full history',
@@ -231,8 +259,8 @@ export const COPY: Record<Language, Translations> = {
       'Latest tech news',
     ],
     historyTitle: 'Research & Conversation Log',
-    clearHistory: 'Clear log',
-    emptyHistory: 'No conversations yet. Speak or type a command below to get started.',
+    clearHistory: 'Clear',
+    emptyHistory: 'No conversations yet. Speak or type below to start talking with MISA.',
     tasksTitle: 'Tasks, Notes & Timers',
     tabTasks: 'Tasks',
     tabNotes: 'Notes',
@@ -254,12 +282,12 @@ export const COPY: Record<Language, Translations> = {
     delete: 'Delete',
     noTimers: 'No active timers.',
     timerDone: 'Completed',
-    macrosTitle: 'Teach Commands & Custom Macros',
-    macrosDesc: 'Teach JARVIS custom phrases that trigger replies, web searches, timers, or tasks locally.',
+    macrosTitle: 'Teach Commands & Macros',
+    macrosDesc: 'Teach MISA custom phrases that trigger replies, live searches, timers, or tasks locally.',
     macroName: 'Macro name',
     macroTriggers: 'Trigger phrases (comma-separated)',
     macroAction: 'Action type',
-    macroReply: 'JARVIS spoken response',
+    macroReply: 'MISA spoken response',
     macroPayload: 'Payload (search query, timer minutes, or task title)',
     addMacro: 'Save macro',
     testMacro: 'Run',
@@ -268,7 +296,7 @@ export const COPY: Record<Language, Translations> = {
     actionTimer: 'Start timer (minutes)',
     actionTask: 'Create task',
     actionOpenDrawer: 'Open module (tasks / tools / history)',
-    toolsTitle: 'Scientific Utilities & Local Settings',
+    toolsTitle: 'Scientific Utilities & MISA Settings',
     tabCalculator: 'Calculator',
     tabConverter: 'Converter',
     tabSettings: 'Settings',
@@ -283,19 +311,21 @@ export const COPY: Record<Language, Translations> = {
     convFrom: 'From',
     convTo: 'To',
     convResult: 'Result',
-    settingsVoice: 'Voice synthesis',
-    settingsVoiceDesc: 'Speak responses using your browser’s built-in offline speech engine.',
-    settingsSound: 'Interface sound cues',
-    settingsSoundDesc: 'Play minimal procedural chimes for listening and timer completion.',
+    settingsVoice: 'MISA Voice Output',
+    settingsVoiceDesc: 'Free neural voice engine (Ava / Guy) with seamless offline browser fallback.',
+    settingsVoicePersona: 'Voice Persona (Female / Male)',
+    settingsVoicePersonaDesc: 'Switch effortlessly between natural female and male voices anytime.',
+    settingsSound: 'Ambient interface cues',
+    settingsSoundDesc: 'Subtle procedural chimes for listening start and timer completion.',
     settingsSpeechRate: 'Speech rate',
     settingsOllama: 'Optional Local Ollama Bridge',
-    settingsOllamaDesc: 'Disabled by default. Enable only if you run Ollama locally on your machine.',
+    settingsOllamaDesc: 'Disabled by default. Enable only if Ollama is running locally on your device.',
     settingsOllamaUrl: 'Local Ollama endpoint',
     settingsOllamaModel: 'Local model name',
     settingsBackup: 'Local Data Backup (JSON)',
     exportJson: 'Export JSON',
     importJson: 'Import JSON',
-    importSuccess: 'Local data restored successfully.',
+    importSuccess: 'MISA local data restored successfully.',
     importError: 'Invalid backup file format.',
     sources: 'Web sources',
     weatherFeelsLike: 'Feels like',
@@ -305,12 +335,15 @@ export const COPY: Record<Language, Translations> = {
   },
 };
 
-export function formatCurrentTime(lang: Language): { time: string; date: string; persianDate: string } {
+export function formatCurrentTime(lang: Language): {
+  time: string;
+  date: string;
+  persianDate: string;
+} {
   const now = new Date();
   const time = new Intl.DateTimeFormat(lang === 'fa' ? 'fa-IR' : 'en-US', {
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
   }).format(now);
 
   const persianDate = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {

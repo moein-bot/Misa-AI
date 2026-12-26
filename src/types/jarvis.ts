@@ -1,5 +1,7 @@
 export type Language = 'fa' | 'en';
 
+export type VoiceGender = 'female' | 'male';
+
 export type CoreState = 'idle' | 'listening' | 'thinking' | 'searching' | 'speaking';
 
 export type ActiveDrawer = 'none' | 'history' | 'tasks' | 'macros' | 'tools';
@@ -118,6 +120,7 @@ export interface CustomMacro {
 
 export interface AppSettings {
   language: Language;
+  voiceGender: VoiceGender;
   voiceOutput: boolean;
   speechRate: number;
   soundEffects: boolean;
@@ -126,7 +129,7 @@ export interface AppSettings {
   ollamaModel: string;
 }
 
-export interface JarvisExportBundle {
+export interface MisaExportBundle {
   version: number;
   exportedAt: string;
   tasks: TaskItem[];

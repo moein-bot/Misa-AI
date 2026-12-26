@@ -2,13 +2,79 @@ import express from 'express';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { createServer as createViteServer } from 'vite';
+import { synthesizeNeuralSpeech } from './edgeTts.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const PORT = Number(process.env.PORT) || 3000;
 const FETCH_TIMEOUT_MS = 6500;
-const USER_AGENT = 'JARVIS-Local-OpenSource/1.0 (https://github.com/jarvis-local)';
+const USER_AGENT = 'MISA-Local-OpenSource/1.0 (https://github.com/misa-local)';
+
+const TTS_VOICE_ALLOWLIST: Record<'fa' | 'en', Record<'female' | 'male', string>> = {
+  fa: {
+    female: 'fa-IR-DilaraNeural',
+    male: 'fa-IR-FaridNeural',
+  },
+  en: {
+    female: 'en-US-AvaNeural',
+    male: 'en-US-GuyNeural',
+  },
+};
+
+const TTS_CACHE_MAX = 40;
+const ttsCache = new Map<string, Buffer>();
+
+function normalizeSpeechForTts(raw: string, lang: 'fa' | 'en'): string {
+  let text = raw
+    .replace(/<[^>]*>/g, ' ')
+    .replace(/https?:\/\/\S+/gi, ' ')
+    .replace(/[*_`~#|•·]/g, ' ')
+    .replace(/[«»"“”]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (lang === 'fa') {
+    text = text
+      .replace(/ي/g, 'ی')
+      .replace(/ك/g, 'ک')
+      .replace(/ة/g, 'ه')
+      .replace(/[أإ]/g, 'ا')
+      .replace(/°C/gi, ' درجه سانتی‌گراد ')
+      .replace(/°F/gi, ' درجه فارنهایت ')
+      .replace(/km\/h/gi, ' کیلومتر بر ساعت ')
+      .replace(/%/g, ' درصد ')
+      .replace(/→/g, ' به ')
+      .replace(/=/g, ' مساوی ')
+      .replace(/\bMISA\b/gi, 'میسا')
+      .replace(/\bJARVIS\b/gi, 'میسا')
+      .replace(/\s*—\s*/g, '، ')
+      .replace(/\s*-\s*/g, '، ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  } else {
+    text = text
+      .replace(/°C/gi, ' degrees Celsius ')
+      .replace(/°F/gi, ' degrees Fahrenheit ')
+      .replace(/km\/h/gi, ' kilometers per hour ')
+      .replace(/→/g, ' to ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  // Strip any remaining XML-sensitive characters so SSML stays completely safe
+  return text.replace(/[<>&]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 580);
+}
+
+function setCachedAudio(key: string, buf: Buffer): void {
+  if (ttsCache.has(key)) {
+    ttsCache.delete(key);
+  } else if (ttsCache.size >= TTS_CACHE_MAX) {
+    const oldestKey = ttsCache.keys().next().value;
+    if (oldestKey) ttsCache.delete(oldestKey);
+  }
+  ttsCache.set(key, buf);
+}
 
 interface SearchResultItem {
   title: string;
@@ -329,7 +395,74 @@ async function startServer() {
 
   // Health check
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, mode: 'local-open-source', timestamp: new Date().toISOString() });
+    res.json({ ok: true, app: 'MISA Local', mode: 'local-open-source', timestamp: new Date().toISOString() });
+  });
+
+  // Free zero-API-key Neural TTS (Persian Dilara/Farid & English Ava/Guy)
+  app.post('/api/tts', async (req, res) => {
+    const body = (req.body || {}) as {
+      text?: unknown;
+      lang?: unknown;
+      gender?: unknown;
+      rate?: unknown;
+    };
+
+    const rawText = typeof body.text === 'string' ? body.text.trim() : '';
+    if (!rawText || rawText.length > 900) {
+      res.status(400).json({ error: 'Text must be between 1 and 900 characters.' });
+      return;
+    }
+
+    const hasPersian = /[\u0600-\u06FF]/.test(rawText);
+    const lang: 'fa' | 'en' =
+      body.lang === 'fa' || body.lang === 'en'
+        ? hasPersian
+          ? 'fa'
+          : body.lang
+        : hasPersian
+          ? 'fa'
+          : 'en';
+    const gender: 'female' | 'male' = body.gender === 'male' ? 'male' : 'female';
+    const voice = TTS_VOICE_ALLOWLIST[lang][gender];
+
+    const numericRate =
+      typeof body.rate === 'number' && Number.isFinite(body.rate)
+        ? Math.min(1.45, Math.max(0.7, body.rate))
+        : 1.0;
+    const ratePct = Math.round((numericRate - 1) * 100);
+    const rateStr = `${ratePct >= 0 ? '+' : ''}${ratePct}%`;
+
+    const cleanText = normalizeSpeechForTts(rawText, lang);
+    if (!cleanText) {
+      res.status(400).json({ error: 'No speakable text provided.' });
+      return;
+    }
+
+    const cacheKey = `${voice}|${rateStr}|${cleanText}`;
+    const cached = ttsCache.get(cacheKey);
+    if (cached) {
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Misa-Voice', voice);
+      res.send(cached);
+      return;
+    }
+
+    try {
+      const audioBuffer = await synthesizeNeuralSpeech(cleanText, voice, rateStr, 6500);
+      if (audioBuffer.length === 0) {
+        res.status(503).json({ error: 'No audio returned by neural voice service.' });
+        return;
+      }
+
+      setCachedAudio(cacheKey, audioBuffer);
+      res.setHeader('Content-Type', 'audio/mpeg');
+      res.setHeader('Cache-Control', 'no-store');
+      res.setHeader('X-Misa-Voice', voice);
+      res.send(audioBuffer);
+    } catch {
+      res.status(503).json({ error: 'Neural TTS temporarily unavailable; use offline browser voice.' });
+    }
   });
 
   // Free zero-API-key live web search + Wikipedia summary
@@ -533,7 +666,7 @@ async function startServer() {
   }
 
   app.listen(PORT, '0.0.0.0', () => {
-    console.log(`JARVIS Local server running on http://localhost:${PORT}`);
+    console.log(`MISA Local server running on http://localhost:${PORT}`);
   });
 }
 
